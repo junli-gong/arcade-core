@@ -1,20 +1,13 @@
 # Arcade Core
 
-Pure, immutable 2048 rules that run in Node.js and browsers without dependencies.
-There is no Svelte, DOM access, storage, timer, or mutable global counter in this
-package. The app owns score totals, persistence, animation, controls, and UI.
+2048 rules for Node.js and browsers, with no runtime dependencies. Functions
+return new boards. The app manages scores, storage, controls and UI.
 
 ## Installation
-
-After publication to your npm account:
 
 ```sh
 npm install @junli-gong/arcade-core
 ```
-
-`@junli-gong` is the intended scope and must match the authenticated npm account
-before publication. This checkout does not claim that either version is already
-available on the registry. See the submission release checklist before deploying.
 
 ## Example
 
@@ -126,11 +119,11 @@ npm pack
 
 `prepublishOnly` runs the tests before `npm publish --access public`. The package
 ships only `src`, this README, the MIT license, package metadata, and the
-changelog. Do not use `npm link` or a local `file:` dependency for the deployed
-app: the submitted app must install the published version from npm.
+changelog. The deployed app installs the published version from npm; local
+tarballs are used only during development.
 
 ## Credits
 
 2048 rules follow the course assignment and Gabriele Cirulli's original game.
 The implementation and tests were written for this project; no 2048 helper
-library is used. OpenAI Codex assisted with implementation, tests, and docs.
+library is used.

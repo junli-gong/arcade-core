@@ -1,13 +1,15 @@
 # Changelog
 
-All versions follow semantic versioning. These entries describe local source
-versions; a Git tag alone does not mean that a version was published to npm.
+All versions follow semantic versioning.
 
-## 1.1.0 — 2026-11-02
+## 2.0.0 — 2026-11-03
 
-- Give each merge product a fresh deterministic id above the input's maximum,
-  instead of preserving a source id. Sliding tiles keep their existing ids.
-  This prevents newly spawned tiles from reusing keys removed by that move.
+The tile identity policy changed, so this is a major release.
+
+- **Breaking:** Give each merge product a fresh deterministic id above the
+  input's maximum, instead of preserving a source id. Sliding tiles keep their
+  existing ids. This prevents newly spawned tiles from reusing keys removed by
+  that move.
 - Document the updated tile identity policy for keyed UI rendering. Callers
   relying on the old survivor-id policy must adopt the new documented policy.
 - Reject values next to large powers of two that floating-point logarithm

@@ -1,6 +1,6 @@
 {
   "name": "@junli-gong/arcade-core",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Pure, immutable 2048 rules for browsers and Node.js.",
   "type": "module",
   "exports": "./src/index.js",
