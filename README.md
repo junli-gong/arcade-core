@@ -50,10 +50,16 @@ with two calls to `spawn` before starting play.
   are not carried over. Inputs, rows, and tile objects are never mutated.
 - Returned rows and occupied tile objects are always new, even on a no-op or a
   full-board spawn. No returned object aliases an input object.
-- A merge preserves the id nearest the destination edge, and removes the other
-  id. Only the resulting tile has `merged: true` for that `move`.
-- `spawn` uses `max(current ids) + 1`. Deleted ids may therefore be reused in a
-  later board. Uniqueness holds within every board; there is no global counter.
+- Tiles that only slide preserve their ids. Each merge product receives a fresh
+  id above the greatest input id. This prevents a spawned tile from reusing an id
+  removed by a merge in the same rendered update. Only merge products have
+  `merged: true` for that `move`.
+- Merge ids are allocated sequentially from `max(input ids) + 1`: visit rows
+  top-to-bottom for horizontal moves, or columns left-to-right for vertical
+  moves, and process each line from its destination edge. `spawn` then uses
+  `max(current ids) + 1`. This is deterministic and requires no global counter.
+- With the normal move-then-spawn lifecycle, newly created ids always exceed the
+  previous board's maximum. Resetting a game may restart ids from 1.
 
 ## API
 
@@ -104,7 +110,9 @@ explicit generator. The package never changes or stores that generator.
 Malformed boards, duplicate ids, invalid directions, and non-function RNGs
 throw `TypeError`. Out-of-range RNG samples or exhausted safe tile ids throw
 `RangeError`. Invalid input never mutates the board. Errors thrown by a caller's
-RNG are allowed to propagate.
+RNG are allowed to propagate. A merge that would exceed `Number.MAX_SAFE_INTEGER`
+throws `RangeError` instead of returning a board outside this contract. Movement
+predicates still describe the 2048 rule, without performing the merge arithmetic.
 
 ## Development and packaging
 

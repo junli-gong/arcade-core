@@ -19,7 +19,7 @@ export function assertBoard(board) {
       if (!Number.isSafeInteger(tile.id) || tile.id < 1 || ids.has(tile.id)) {
         throw new TypeError('tile ids must be unique positive safe integers');
       }
-      if (!Number.isSafeInteger(tile.value) || tile.value < 2 || !Number.isInteger(Math.log2(tile.value))) {
+      if (!Number.isSafeInteger(tile.value) || tile.value < 2 || 2 ** Math.round(Math.log2(tile.value)) !== tile.value) {
         throw new TypeError('tile values must be safe integer powers of two, starting at 2');
       }
       if (tile.merged !== undefined && typeof tile.merged !== 'boolean') {
@@ -44,7 +44,7 @@ export function copyBoard(board) {
   }));
 }
 
-// Visit the destination edge first, so the surviving merge id stays predictable.
+// Visit the destination edge first to implement direction-dependent merge priority.
 export function lineCoordinates(direction, index) {
   return Array.from({ length: SIZE }, (_, offset) => {
     if (direction === 'left') return [index, offset];
