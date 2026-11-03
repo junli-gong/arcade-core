@@ -1,0 +1,128 @@
+# Arcade Core
+
+Pure, immutable 2048 rules that run in Node.js and browsers without dependencies.
+There is no Svelte, DOM access, storage, timer, or mutable global counter in this
+package. The app owns score totals, persistence, animation, controls, and UI.
+
+## Installation
+
+After publication to your npm account:
+
+```sh
+npm install @junli-gong/arcade-core
+```
+
+`@junli-gong` is the intended scope and must match the authenticated npm account
+before publication. This checkout does not claim that either version is already
+available on the registry. See the submission release checklist before deploying.
+
+## Example
+
+```js
+import { move, spawn, hasMoves, canMove } from '@junli-gong/arcade-core';
+
+let board = Array.from({ length: 4 }, () => Array(4).fill(null));
+board = spawn(spawn(board));
+let score = 0;
+
+if (canMove(board, 'left')) {
+  const moved = move(board, 'left');
+  score += moved.flat().reduce((sum, tile) => sum + (tile?.merged ? tile.value : 0), 0);
+  board = spawn(moved);
+}
+
+console.log({ board, score, gameOver: !hasMoves(board) });
+```
+
+Read the merge markers **before** calling `spawn`: every operation resets old
+markers. A valid action spawns once; an invalid action must not call `spawn`.
+An empty board has no possible slide (`hasMoves` is `false`), so initialize it
+with two calls to `spawn` before starting play.
+
+## Board contract
+
+- A board is exactly four rows of four cells: `board[row][column]`. Row 0 is the
+  top edge and column 0 is the left edge.
+- An empty cell is `null`. An occupied cell is `{ id, value, merged? }`.
+- `id` is a unique positive safe integer **on the current board**. `value` is a
+  safe integer power of two starting at 2. Optional `merged` is a boolean.
+- Returned tiles always have `id`, `value`, and `merged`; extra tile properties
+  are not carried over. Inputs, rows, and tile objects are never mutated.
+- Returned rows and occupied tile objects are always new, even on a no-op or a
+  full-board spawn. No returned object aliases an input object.
+- A merge preserves the id nearest the destination edge, and removes the other
+  id. Only the resulting tile has `merged: true` for that `move`.
+- `spawn` uses `max(current ids) + 1`. Deleted ids may therefore be reused in a
+  later board. Uniqueness holds within every board; there is no global counter.
+
+## API
+
+Only the following four functions are public exports.
+
+### `move(board, direction) → Board`
+
+Directions are exactly `'up'`, `'down'`, `'left'`, and `'right'`. All tiles slide
+to that edge. Equal adjacent tiles merge once per move, after gaps are removed:
+`[2, 2, 2, 2] → [4, 4, null, null]` and `[4, 4, 8, null] → [8, 8, null, null]`
+when moving left. No new tile is spawned. Every tile not produced by this move's
+merge has `merged: false`, including previously marked tiles.
+
+### `canMove(board, direction) → boolean`
+
+Returns whether a slide would change positions or values. It ignores old merge
+markers. Use this to skip invalid actions, prevent extra spawns, and keep the
+score unchanged for a no-op. The direction uses the same validation as `move`.
+
+### `hasMoves(board) → boolean`
+
+Returns whether at least one direction can change the board. A full board with
+no equal neighbors returns `false`; a full board with an equal pair returns
+`true`. A nonempty board with a gap always has a possible move. An entirely
+empty board returns `false`, because a slide cannot change it.
+
+### `spawn(board, rng = Math.random) → Board`
+
+Chooses one empty cell uniformly, scanning empties in row-major order. The first
+`rng()` sample selects its index with `Math.floor(sample * emptyCount)`; the
+second makes a 2 for `[0, 0.9)` or a 4 for `[0.9, 1)`. Exactly two samples are
+consumed when a tile is created. A full board returns a fresh copy and makes no
+RNG calls. Both spawned and existing tiles have `merged: false`.
+
+`rng` must be a no-argument function returning a finite number in `[0, 1)`.
+Inject a seeded or fixed generator to reproduce games. For example:
+
+```js
+const empty = Array.from({ length: 4 }, () => Array(4).fill(null));
+const predictable = spawn(empty, () => 0); // id 1, value 2, at [0][0]
+```
+
+`Math.random` is the convenience default; reproducible results require an
+explicit generator. The package never changes or stores that generator.
+
+### Errors
+
+Malformed boards, duplicate ids, invalid directions, and non-function RNGs
+throw `TypeError`. Out-of-range RNG samples or exhausted safe tile ids throw
+`RangeError`. Invalid input never mutates the board. Errors thrown by a caller's
+RNG are allowed to propagate.
+
+## Development and packaging
+
+Requires Node 20 or newer. No dependencies need installation for these tests.
+
+```sh
+npm test
+npm run pack:check
+npm pack
+```
+
+`prepublishOnly` runs the tests before `npm publish --access public`. The package
+ships only `src`, this README, the MIT license, package metadata, and the
+changelog. Do not use `npm link` or a local `file:` dependency for the deployed
+app: the submitted app must install the published version from npm.
+
+## Credits
+
+2048 rules follow the course assignment and Gabriele Cirulli's original game.
+The implementation and tests were written for this project; no 2048 helper
+library is used. OpenAI Codex assisted with implementation, tests, and docs.

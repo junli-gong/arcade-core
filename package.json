@@ -1,0 +1,24 @@
+{
+  "name": "@junli-gong/arcade-core",
+  "version": "1.0.0",
+  "description": "Pure, immutable 2048 rules for browsers and Node.js.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": ["src", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junli-gong/arcade-core.git"
+  },
+  "bugs": { "url": "https://github.com/junli-gong/arcade-core/issues" },
+  "homepage": "https://github.com/junli-gong/arcade-core#readme",
+  "keywords": ["2048", "arcade", "immutable", "game-logic"],
+  "author": "Junli Gong",
+  "license": "MIT"
+}
