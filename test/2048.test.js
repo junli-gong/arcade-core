@@ -29,8 +29,8 @@ function assertFresh(input, output) {
   output.flat().filter(Boolean).forEach((tile) => assert.equal(originals.includes(tile), false));
 }
 
-test('the ESM entry exports exactly four functions and works in pure Node', () => {
-  assert.deepEqual(Object.keys(api).sort(), ['canMove', 'hasMoves', 'move', 'spawn']);
+test('the ESM entry exports the 2048 and Battleship functions and works in pure Node', () => {
+  assert.deepEqual(Object.keys(api).sort(), ['canMove', 'createRandomBoard', 'hasMoves', 'isGameComplete', 'isValidShot', 'move', 'spawn', 'updateBoard']);
   assert.equal(typeof document, 'undefined');
   assert.equal(typeof window, 'undefined');
 });

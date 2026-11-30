@@ -2,6 +2,10 @@
 
 All versions follow semantic versioning.
 
+## 2.1.0 — 2026-11-29
+
+Add random fleet placement, immutable shots, coordinate validation, and game completion for two-player Battleship. Existing 2048 operations retain their behavior.
+
 ## 2.0.0 — 2026-11-03
 
 The tile identity policy changed, so this is a major release.

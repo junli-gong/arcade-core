@@ -1,7 +1,23 @@
 # Arcade Core
 
-2048 rules for Node.js and browsers, with no runtime dependencies. Functions
+2048 and Battleship rules for Node.js and browsers, with no runtime dependencies. Functions
 return new boards. The app manages scores, storage, controls and UI.
+
+## Battleship
+
+```js
+import { createRandomBoard, isValidShot, updateBoard, isGameComplete } from '@junli-gong/arcade-core';
+const board = createRandomBoard();
+const next = updateBoard(board, 2, 6); // C7
+console.log(next.shots[6][2], isValidShot(next, 2, 6), isGameComplete(next));
+```
+
+Coordinates are zero-based: x is the column (A–J), y is the row (1–10). A board contains a 10 by 10 shots array of null, hit or miss and five named ships of lengths 5, 4, 3, 3 and 2. Each ship has a length and a cells array of {x, y} positions. Ships may touch.
+
+- **createRandomBoard(random = Math.random)** chooses from the legal placements for each ship. Pass a function returning a number in [0, 1) for reproducible tests.
+- **isValidShot(board, x, y)** checks bounds and whether a cell is untried, including on a public view.
+- **updateBoard(board, x, y)** requires a complete board. It returns a new board and shot row while sharing unchanged data. Treat boards as immutable. Invalid or repeated shots throw RangeError.
+- **isGameComplete(board)** checks whether all ship cells have hits. On a public view, an undisclosed ship has no cells property and counts as afloat.
 
 ## Installation
 
@@ -9,7 +25,7 @@ return new boards. The app manages scores, storage, controls and UI.
 npm install @junli-gong/arcade-core
 ```
 
-## Example
+## 2048 example
 
 ```js
 import { move, spawn, hasMoves, canMove } from '@junli-gong/arcade-core';
@@ -32,7 +48,7 @@ markers. A valid action spawns once; an invalid action must not call `spawn`.
 An empty board has no possible slide (`hasMoves` is `false`), so initialize it
 with two calls to `spawn` before starting play.
 
-## Board contract
+## 2048 board contract
 
 - A board is exactly four rows of four cells: `board[row][column]`. Row 0 is the
   top edge and column 0 is the left edge.
@@ -54,9 +70,7 @@ with two calls to `spawn` before starting play.
 - With the normal move-then-spawn lifecycle, newly created ids always exceed the
   previous board's maximum. Resetting a game may restart ids from 1.
 
-## API
-
-Only the following four functions are public exports.
+## 2048 API
 
 ### `move(board, direction) → Board`
 
